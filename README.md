@@ -2,7 +2,7 @@
 
 一个在浏览器里运行的 C/C++ IDE，界面参考 Orwell Dev-C++ 5.11。无需安装 Windows 编译器，也无需连接在线编译服务。
 
-[部署说明](docs/deployment.md) · [许可证](LICENSE)
+**[下载 Windows 免安装版（Releases）](https://github.com/XuanFENNN/devcpp-web-edition/releases)** · [部署说明](docs/deployment.md) · [许可证](LICENSE)
 
 ## 能做什么
 
