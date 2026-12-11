@@ -7,7 +7,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: process.env.TEST_URL || "http://127.0.0.1:5173",
+    baseURL: process.env.TEST_URL || "http://127.0.0.1:4187",
     browserName: "chromium",
     channel: process.env.PLAYWRIGHT_CHANNEL || "msedge",
     // Keep real scrollbars visible in headless screenshots of the classic UI.
@@ -21,8 +21,8 @@ export default defineConfig({
     ? undefined
     : {
         command:
-          "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort",
-        url: "http://127.0.0.1:5173",
-        reuseExistingServer: true,
+          "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4187 --strictPort",
+        url: "http://127.0.0.1:4187",
+        reuseExistingServer: false,
       },
 });
