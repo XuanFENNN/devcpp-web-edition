@@ -13,6 +13,10 @@
 
 第一次编译需下载工具链（启用 gzip 预压缩后约 30 MB），随后可复用缓存。支持 C89/C99/C11/C17 和 C++98/11/14/17/20；当前编译活动源文件，可引用工作区头文件，不是可链接多个源文件的 Windows/MinGW 工程。
 
+## Windows 免安装版
+
+在 [GitHub Releases](https://github.com/XuanFENNN/devcpp-web-edition/releases) 下载 Windows x64 免安装包，完整解压后双击 `Start-DevCpp.cmd`。本地启动器只绑定 `127.0.0.1`，编译工具链随包提供，无需 Node.js、无需联网编译。自行构建发行包时，先生成 `dist/`，再用 Go 1.24+ 和 Python 3.11+ 执行 `python portable/package.py --output artifacts/devcpp-windows-x64.zip`。
+
 ## 在本地运行
 
 需要 Node.js 22.12+ 和 pnpm。
