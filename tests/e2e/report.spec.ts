@@ -1,0 +1,62 @@
+import { test, expect } from "@playwright/test";
+import { openIDE, importSource, compileRun, exited } from "./helpers";
+
+test("100% report layout, native close tab, compiler controls and one-to-one splitters", async ({ page }) => {
+  await page.setViewportSize({ width: 1707, height: 1027 });
+  await openIDE(page);
+  await expect(page.locator("main")).toHaveCSS("zoom", "1");
+  expect((await page.locator(".ide-titlebar").boundingBox())!.height).toBe(22);
+  await expect(page.getByRole("button", { name: "关闭报告窗口" })).toHaveCount(0);
+  await expect(page.locator(".report-panel")).toHaveCount(0);
+
+  await importSource(page, "report.c", '#include <stdio.h>\nint main(void){puts("hello");}');
+  await compileRun(page);
+  await exited(page);
+  const body = page.getByRole("tabpanel", { name: "编译日志" });
+  const tabs = page.getByRole("tablist", { name: "报告窗口" });
+  const close = page.getByRole("button", { name: "关闭报告窗口" });
+  const log = page.getByTestId("compile-log");
+  const before = (await body.boundingBox())!;
+  const header = (await page.locator(".report-header").boundingBox())!;
+  expect(header.y + header.height).toBe(before.y);
+  expect((await tabs.boundingBox())!.y).toBe(header.y);
+  expect((await close.boundingBox())!.y).toBe(header.y);
+  expect((await page.locator(".statusbar").boundingBox())!.y).toBe(before.y + before.height);
+  expect((await page.locator(".compile-controls").boundingBox())!.width).toBe(156);
+  await expect(page.getByRole("button", { name: "中止编译" })).toBeDisabled();
+  await expect(page.getByRole("progressbar", { name: "编译进度" })).toHaveAttribute("value", "0");
+  await expect(log).toContainText("- 输出文件名: /workspace/program.wasm");
+  await expect(log).toContainText("- 输出大小:");
+  await expect(log).toHaveCSS("white-space", "pre");
+  await page.getByLabel("Shorten compiler paths").check();
+  await expect(log).toContainText("- 输出文件名: program.wasm");
+  await page.getByLabel("Shorten compiler paths").uncheck();
+  await expect(log).toContainText("- 输出文件名: /workspace/program.wasm");
+
+  // Clicking the active tab keeps it open; the native Close entry collapses it.
+  await page.getByRole("tab", { name: "编译日志", exact: true }).click();
+  await expect(body).toBeVisible();
+  const divider = (await page.getByRole("separator", { name: "调整报告窗口高度" }).boundingBox())!;
+  await page.mouse.move(200, divider.y + divider.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(200, divider.y + divider.height / 2 - 45);
+  await page.mouse.up();
+  expect((await body.boundingBox())!.height).toBe(before.height + 45);
+  const raw = await log.innerText();
+  await close.click();
+  await expect(body).toHaveCount(0);
+  await expect(close).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "程序运行控制台" })).toBeVisible();
+  await page.getByRole("tab", { name: "编译日志", exact: true }).click();
+  expect((await body.boundingBox())!.height).toBe(before.height + 45);
+  await expect(log).toHaveText(raw);
+  await page.getByRole("button", { name: "关闭控制台", exact: true }).click();
+  const side = page.locator(".sidebar");
+  const sideBefore = (await side.boundingBox())!.width;
+  const split = (await page.locator(".divider.vertical").boundingBox())!;
+  await page.mouse.move(split.x + split.width / 2, 300);
+  await page.mouse.down();
+  await page.mouse.move(split.x + split.width / 2 + 45, 300);
+  await page.mouse.up();
+  expect((await side.boundingBox())!.width).toBe(sideBefore + 45);
+});

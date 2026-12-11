@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.research/
+public/toolchain/*
+!public/toolchain/.gitkeep
+test-results/
+playwright-report/
+*.tsbuildinfo
+.tools/
+artifacts/
+
+.env
+.env.*
+!.env.example
